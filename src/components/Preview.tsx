@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { formatFilenameAsTitle } from '../utils/noteTitle.js';
 import { parseSearchTerms } from '../utils/searchTerms.js';
 
 interface Props {
@@ -179,16 +180,6 @@ function renderMarkdown(body: string, filename?: string): string {
   }
 
   return html;
-}
-
-/** Strip timestamp ID and extension, convert to sentence case. */
-function formatFilenameAsTitle(filename: string): string {
-  // Remove .md extension
-  let title = filename.replace(/\.md$/i, '');
-  // Strip leading timestamp ID (12-14 digits + optional space)
-  title = title.replace(/^\d{12,14}\s*/, '');
-  if (!title) return '';
-  return title;
 }
 
 export default function Preview({ body, filename, onNavigate, onSearchTag, searchQuery }: Props) {

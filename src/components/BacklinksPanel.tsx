@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store/useStore.js';
 import { apiFetch } from '../api/client.js';
+import { formatFilenameAsTitle } from '../utils/noteTitle.js';
 import type { NoteIndex } from '../types.js';
 
 export default function BacklinksPanel({ selectedId }: { selectedId: string }) {
@@ -103,7 +104,7 @@ export default function BacklinksPanel({ selectedId }: { selectedId: string }) {
                 }}
               >
                 <div style={{ color: 'var(--text-primary)' }}>
-                  {note.title || note.id}
+                  {formatFilenameAsTitle(note.filename) || note.id}
                 </div>
                 {note.snippet && (
                   <div

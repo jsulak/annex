@@ -57,6 +57,32 @@ test.describe('Backlinks panel', () => {
     expect(thirdNote.title).toBe('Third Note');
   });
 
+  test('labels a backlink with the title from its filename', async ({ page, request }) => {
+    const targetId = '202401151432';
+    const sourceId = '209901040000';
+    const sourcePath = `/api/v1/notes/${sourceId}`;
+    const title = 'Filename Backlink Title';
+
+    const created = await request.put(sourcePath, {
+      data: {
+        filename: `${sourceId} ${title}.md`,
+        body: `# Different Backlink Heading\n\nLinks to [[${targetId}]].\n`,
+      },
+    });
+    expect(created.ok()).toBe(true);
+
+    try {
+      await page.locator('#note-list').getByText(`${targetId} Sample Note`).click();
+      await page.getByText(/Backlinks \(\d+\)/).click();
+      const backlink = page.getByText(title, { exact: true });
+      await expect(backlink).toBeVisible();
+      await backlink.click();
+      await expect(page).toHaveURL(new RegExp(`/note/${sourceId}$`));
+    } finally {
+      await request.delete(sourcePath);
+    }
+  });
+
   test('note with no backlinks shows empty state', async ({ page }) => {
     await page.locator('button[title="New note"]').click();
     const titleInput = page.locator('input[placeholder="Note title..."]');

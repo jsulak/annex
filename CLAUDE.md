@@ -87,6 +87,8 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
+- [x] Fixed backlink labels to use the note filename, formatted the same way as the preview title. Verified navigation with a browser regression where the filename and first heading differ. Backlinks and preview browser tests, API tests, lint, and build passed.
+
 - [x] Upgraded the VPS deployment CLI to npm 11.21.3 on November 26, 2026. Pinned the verified archive in Ansible and tested a clean production dependency install with the deployed lockfile, including native bcrypt. The npm CLI audit fell from 19 advisory matches to two moderate matches. Public health stayed green during the change.
 
 - [x] Removed `SECURITY_AUDIT.md` from Git tracking and added it to `.gitignore`. The full report is available in the local checkout. GitHub `main` has the removal commit.
