@@ -103,6 +103,7 @@ export function useAutoSave(
           data.tags,
           data.links,
           data.references,
+          data.metadataTitle,
         );
         if (currentNoteIdRef.current !== id) return;
         currentEtagRef.current = data.etag;

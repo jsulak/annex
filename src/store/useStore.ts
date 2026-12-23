@@ -91,6 +91,7 @@ interface AppState {
     tags: string[],
     links: string[],
     references: ReferenceEntry[],
+    metadataTitle?: string,
   ) => void;
   renameNoteInList: (id: string, filename: string, title: string) => void;
   createNote: (title?: string) => Promise<void>;
@@ -237,12 +238,12 @@ export const useStore = create<AppState>((set, get) => ({
       selectedNote: s.selectedNote ? { ...s.selectedNote, etag } : null,
     })),
 
-  updateNoteInList: (id, modifiedAt, title, snippet, tags, links, references) =>
+  updateNoteInList: (id, modifiedAt, title, snippet, tags, links, references, metadataTitle) =>
     set((s) => {
       const idx = s.notes.findIndex((n) => n.id === id);
       if (idx < 0) return s;
       const notes = [...s.notes];
-      notes[idx] = { ...notes[idx], modifiedAt, title, snippet, tags, links, references };
+      notes[idx] = { ...notes[idx], modifiedAt, title, snippet, tags, links, references, metadataTitle };
       // Re-sort by last modified so edited note moves to top
       notes.sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
       return { notes };

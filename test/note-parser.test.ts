@@ -265,6 +265,27 @@ describe('extractReferences', () => {
 });
 
 describe('parseNote', () => {
+  test('exposes nonempty Title metadata alongside the heading', () => {
+    const note = parseNote(
+      '202401151432 Filename.md',
+      'Title:\t\tMetadata Title  \r\n\r\n# Heading Title',
+      new Date(),
+    );
+    expect(note.metadataTitle).toBe('Metadata Title');
+    expect(note.title).toBe('Heading Title');
+  });
+
+  test('recognizes lowercase title metadata and skips empty fields', () => {
+    const note = parseNote('Note.md', 'Title: \t\ntitle: A later title\n# Heading', new Date());
+    expect(note.metadataTitle).toBe('A later title');
+  });
+
+  test('ignores a blank metadata title without consuming the next line', () => {
+    const note = parseNote('Note.md', 'Title: \t\r\n# Heading', new Date());
+    expect(note.metadataTitle).toBeUndefined();
+    expect(note.title).toBe('Heading');
+  });
+
   test('produces complete NoteIndex', () => {
     const note = parseNote(
       '202401151432 Test.md',

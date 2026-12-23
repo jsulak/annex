@@ -87,6 +87,8 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
+- [x] Updated automatic tab titles to prefer nonempty `Title:` metadata, followed by the first H1 and the filename. Verified title changes from editor saves and background updates, 297 API and unit tests, ten relevant browser tests, lint, and build.
+
 - [x] Fixed backlink labels to use the note filename, formatted the same way as the preview title. Deployed `8a076df` on December 1, 2026 after updating the locked development dependency `cross-spawn` to 7.1.2. Verified zero npm audit findings, 294 API tests, seven backlinks and preview browser tests, lint, and build. Public health, anonymous access controls, and the served entry page and assets passed verification.
 
 - [x] Upgraded the VPS deployment CLI to npm 11.21.3 on November 26, 2026. Pinned the verified archive in Ansible and tested a clean production dependency install with the deployed lockfile, including native bcrypt. The npm CLI audit fell from 19 advisory matches to two moderate matches. Public health stayed green during the change.

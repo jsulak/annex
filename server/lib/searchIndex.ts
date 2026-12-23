@@ -253,6 +253,7 @@ export function search(rawQuery: string, limit = 50): SearchResultItem[] {
       id: note.id,
       filename: note.filename,
       title: note.title,
+      metadataTitle: note.metadataTitle,
       snippet,
       tags: note.tags,
       links: note.links,

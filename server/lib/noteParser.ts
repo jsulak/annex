@@ -2,6 +2,7 @@ export interface NoteIndex {
   id: string;
   filename: string;
   title: string;
+  metadataTitle?: string;
   snippet: string;
   tags: string[];
   links: string[];
@@ -120,6 +121,7 @@ export function parseNote(filename: string, body: string, mtime: Date): NoteInde
     id,
     filename,
     title: extractTitle(body, filename),
+    metadataTitle: body.match(/^title:[ \t]*(\S[^\r\n]*)/im)?.[1].trim(),
     snippet: extractSnippet(body),
     tags: extractTags(body),
     links: extractLinks(body),

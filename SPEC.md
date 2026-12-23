@@ -398,6 +398,7 @@ interface NoteIndex {
   id: string;            // YYYYMMDDHHMMSS
   filename: string;
   title: string;         // From first H1 or filename
+  metadataTitle?: string; // Plain-text Title metadata, preferred for automatic tab labels
   snippet: string;       // First 120 chars of body
   tags: string[];
   links: string[];       // [[wikilink]] targets

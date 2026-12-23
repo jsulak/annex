@@ -2,6 +2,7 @@ export interface NoteIndex {
   id: string;
   filename: string;
   title: string;
+  metadataTitle?: string;
   snippet: string;
   tags: string[];
   links: string[];

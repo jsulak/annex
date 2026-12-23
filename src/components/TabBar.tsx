@@ -10,7 +10,7 @@ function getTabTitle(tab: Tab, notes: NoteIndex[]): string {
   if (tab.customTitle !== null) return tab.customTitle;
   if (tab.selectedId) {
     const note = notes.find((n) => n.id === tab.selectedId);
-    if (note) return note.title || note.filename.replace(/\.md$/i, '').replace(/^\d{12,14}\s*/, '');
+    if (note) return note.metadataTitle || note.title || note.filename.replace(/\.md$/i, '').replace(/^\d{12,14}\s*/, '');
   }
   return 'New Tab';
 }
