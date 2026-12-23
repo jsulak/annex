@@ -87,7 +87,7 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
-- [x] Updated automatic tab titles to prefer nonempty `Title:` metadata, followed by the first H1 and the filename. Verified title changes from editor saves and background updates, 297 API and unit tests, ten relevant browser tests, lint, and build.
+- [x] Updated automatic tab titles to prefer nonempty `Title:` metadata, followed by the first H1 and the filename. Deployed `2bd4c93` on December 23, 2026. Verified title changes from editor saves and background updates, 297 API and unit tests, ten relevant browser tests, lint, and build. Live health and anonymous access checks passed, and the deployed parser and public assets matched a clean Node 24 build. The deployment audit reported one low-severity minimatch advisory.
 
 - [x] Fixed backlink labels to use the note filename, formatted the same way as the preview title. Deployed `8a076df` on December 1, 2026 after updating the locked development dependency `cross-spawn` to 7.1.2. Verified zero npm audit findings, 294 API tests, seven backlinks and preview browser tests, lint, and build. Public health, anonymous access controls, and the served entry page and assets passed verification.
 
