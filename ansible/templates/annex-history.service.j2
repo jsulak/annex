@@ -1,0 +1,17 @@
+[Unit]
+Description=Snapshot Annex Markdown notes
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User={{ app_user }}
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/annex-history.py "{{ notes_dir }}" "{{ history_dir }}"
+ProtectSystem=strict
+ReadWritePaths={{ history_dir }}
+ReadOnlyPaths={{ notes_dir }}
+PrivateTmp=true
+PrivateNetwork=true
+NoNewPrivileges=true
+Nice=10
+TimeoutStartSec=4min

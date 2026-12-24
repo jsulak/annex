@@ -1,0 +1,48 @@
+- name: Install Git for note snapshots
+  ansible.builtin.apt:
+    name: git
+    state: present
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Create private history directory
+  ansible.builtin.file:
+    path: "{{ history_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_user }}"
+    mode: '0700'
+
+- name: Install snapshot script and timer
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - { src: annex-history.py, dest: /usr/local/lib/annex-history.py }
+    - { src: annex-history.timer, dest: /etc/systemd/system/annex-history.timer }
+  register: history_files
+
+- name: Install snapshot service
+  ansible.builtin.template:
+    src: annex-history.service.j2
+    dest: /etc/systemd/system/annex-history.service
+    owner: root
+    group: root
+    mode: '0644'
+  register: history_service
+
+- name: Reload systemd for changed history files
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: history_files.changed or history_service.changed
+
+- name: Schedule note history after baseline verification
+  ansible.builtin.systemd:
+    name: annex-history.timer
+    enabled: true
+    state: started
+  when: not (history_stage_only | default(false) | bool)

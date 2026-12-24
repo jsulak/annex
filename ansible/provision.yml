@@ -264,6 +264,10 @@
         group: "{{ app_user }}"
         mode: "0750"
 
+    - name: Provision private note history
+      ansible.builtin.import_tasks: history.yml
+      tags: [history]
+
     # ── Caddy ────────────────────────────────────────────────
     - name: Add Caddy GPG key
       ansible.builtin.get_url:

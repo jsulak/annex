@@ -3,6 +3,7 @@ admin_user: annex-admin
 admin_ssh_public_key_file: "~/.ssh/{{ lookup('env', 'TF_VAR_ssh_key_name') }}.pub"
 app_dir: /opt/annex
 notes_dir: /home/annex/notes
+history_dir: "/home/{{ app_user }}/.annex/history.git"
 app_port: 3000
 node_version: "24"
 # Standalone deployment CLI. Keep the version and registry archive SHA-256 paired.
