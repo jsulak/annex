@@ -40,6 +40,32 @@ test.describe('Quick Open dialog', () => {
     await expect(dialog.getByText('Third Note')).not.toBeVisible();
   });
 
+  test('finds a note by filename, metadata title, heading, and ID', async ({ page, request }) => {
+    const id = '209901050001';
+    const url = `/api/v1/notes/${id}`;
+    const created = await request.put(url, {
+      data: { filename: `${id} Orchard Plans.md`, body: 'Title: Garden Journal\n\n# Planting dates' },
+    });
+    expect(created.ok()).toBe(true);
+
+    try {
+      await page.reload();
+      await expect(page.locator('#note-list').getByText(`${id} Orchard Plans`)).toBeVisible();
+      await page.keyboard.press('Meta+o');
+      const input = page.getByPlaceholder('Quick open... type to filter');
+      const dialog = input.locator('..');
+      for (const query of ['orchard plans', 'garden journal', 'planting dates', id]) {
+        await input.fill(query);
+        await expect(dialog.getByText('Garden Journal', { exact: true })).toBeVisible();
+        await expect(dialog.getByText(`${id} Orchard Plans`)).toBeVisible();
+      }
+      await input.press('Enter');
+      await expect(page.locator('.cm-content')).toContainText('Planting dates');
+    } finally {
+      await request.delete(url);
+    }
+  });
+
   test('selecting a note navigates to it', async ({ page }) => {
     await page.keyboard.press('Meta+o');
     const input = page.getByPlaceholder('Quick open... type to filter');

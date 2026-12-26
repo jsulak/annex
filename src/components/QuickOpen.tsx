@@ -1,5 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useStore } from '../store/useStore.js';
+import type { NoteIndex } from '../types.js';
+import { formatFilenameAsTitle } from '../utils/noteTitle.js';
+
+function resultDetail(note: NoteIndex) {
+  const title = note.metadataTitle || note.title;
+  return formatFilenameAsTitle(note.filename) === title
+    ? note.id
+    : note.filename.replace(/\.md$/i, '');
+}
 
 export default function QuickOpen() {
   const notes = useStore((s) => s.notes);
@@ -12,14 +21,13 @@ export default function QuickOpen() {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const filtered = query.trim()
-    ? notes.filter((n) => {
-        const q = query.toLowerCase();
-        return (
-          n.title.toLowerCase().includes(q) ||
-          n.id.toLowerCase().includes(q)
-        );
-      })
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? notes.filter((n) =>
+        [n.metadataTitle, n.title, n.filename, n.id].some((field) =>
+          field?.toLowerCase().includes(q),
+        ),
+      )
     : notes;
 
   // Auto-focus on mount
@@ -164,15 +172,15 @@ export default function QuickOpen() {
                 color: 'var(--text-primary)',
               }}
             >
-              <div>{note.title || note.id}</div>
-              {note.title && (
+              <div>{note.metadataTitle || note.title || note.id}</div>
+              {(note.metadataTitle || note.title) && (
                 <div
                   style={{
                     fontSize: '11px',
                     color: 'var(--text-secondary)',
                   }}
                 >
-                  {note.id}
+                  {resultDetail(note)}
                 </div>
               )}
             </div>

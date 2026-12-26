@@ -87,6 +87,8 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
+- [x] Fixed and deployed Quick Open on December 26, 2026. It searches filenames, Title metadata, headings, and IDs. Results prefer the metadata title and show the filename when it differs. Verified with 11 focused Playwright checks, 297 API tests, lint, and build. Confirmed the live search code, HTTPS health, and anonymous access rejection.
+
 - [x] Implemented and deployed [automatic Git note history](docs/git-history-mvp-plan.md) on December 24, 2026. Verified a private baseline, idle and changed snapshots, SSH cloning, and Magit access. Tested interrupted staging, deletion, and recovery with disposable data on macOS and Debian. The history job runs independently of the application.
 
 - [x] Updated automatic tab titles to prefer nonempty `Title:` metadata, followed by the first H1 and the filename. Deployed `2bd4c93` on December 23, 2026. Verified title changes from editor saves and background updates, 297 API and unit tests, ten relevant browser tests, lint, and build. Live health and anonymous access checks passed, and the deployed parser and public assets matched a clean Node 24 build. The deployment audit reported one low-severity minimatch advisory.
