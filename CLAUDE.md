@@ -87,6 +87,8 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
+- [x] Implemented and deployed Find in Note as `e5bb86c` on December 28, 2026. The hidden-by-default find bar supports incremental literal matching, match counts, wrapping keyboard navigation, unsaved edits, Edit/Preview/Split modes, and a mobile find button. Verified 297 API and unit tests and lint under Node 24, the clean production build and audit, and 271 of 272 browser checks on the full release run. The remaining multiline-image save test passed on two Node 24 retries alongside all five find tests (21 focused checks including setup). Verified all 144 deployed file hashes, the public entry page and bundles, HTTPS health, and anonymous API rejection.
+
 - [x] Fixed and deployed Quick Open on December 26, 2026. It searches filenames, Title metadata, headings, and IDs. Results prefer the metadata title and show the filename when it differs. Verified with 11 focused Playwright checks, 297 API tests, lint, and build. Confirmed the live search code, HTTPS health, and anonymous access rejection.
 
 - [x] Implemented and deployed [automatic Git note history](docs/git-history-mvp-plan.md) on December 24, 2026. Verified a private baseline, idle and changed snapshots, SSH cloning, and Magit access. Tested interrupted staging, deletion, and recovery with disposable data on macOS and Debian. The history job runs independently of the application.
