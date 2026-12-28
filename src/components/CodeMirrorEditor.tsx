@@ -15,6 +15,7 @@ import { parseSearchTerms } from '../utils/searchTerms.js';
 
 interface Props {
   doc: string;
+  editorViewRef?: React.RefObject<EditorView | null>;
   onUpdate: (content: string) => void;
   saveNow?: () => void;
   onNavigate?: (target: string) => void;
@@ -29,6 +30,7 @@ interface Props {
 
 export default function CodeMirrorEditor({
   doc,
+  editorViewRef,
   onUpdate,
   saveNow,
   onNavigate,
@@ -129,6 +131,7 @@ export default function CodeMirrorEditor({
     });
 
     viewRef.current = view;
+    if (editorViewRef) editorViewRef.current = view;
 
     // Apply any active search highlights on mount
     const initialTerms = parseSearchTerms(searchQueryRef.current ?? '');
@@ -147,6 +150,7 @@ export default function CodeMirrorEditor({
     return () => {
       view.destroy();
       viewRef.current = null;
+      if (editorViewRef) editorViewRef.current = null;
       if (insertRef) insertRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

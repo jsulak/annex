@@ -362,6 +362,10 @@ Omnibar always visible. `Cmd/Ctrl+L` or `/` to focus. 150ms debounce. Match high
 ### 13.3 Note Editor
 CodeMirror 6 with Markdown mode. `[[` autocomplete for note links — selecting a note from the dropdown inserts its numeric ID (e.g. `[[202601280000]]`), which is stable across title renames. `#` autocomplete for tags. `[#key]` reference autocomplete inserts full reference definitions, and `[page][#key]` citation autocomplete inserts page citations while adding a missing bottom reference definition once. Auto-pairs. Unsaved indicator (`•`). Auto-save (debounced, configurable). Typewriter mode (`Cmd/Ctrl+Shift+T`).
 
+#### Find in Note
+
+`Cmd/Ctrl+F` opens a compact find bar scoped to the active note, hidden until activated. The mobile document header includes a find button. Case-insensitive literal matches update as the query changes, including unsaved editor text. All matches are highlighted and the active match is distinct; the bar displays its position and the total count. `Enter` / `Cmd/Ctrl+G` advances and `Shift+Enter` / `Cmd/Ctrl+Shift+G` goes back, wrapping at the document boundaries. `Escape` closes the bar and restores focus to the document. Search applies to the Markdown source in Edit mode, rendered text in Preview mode, and the focused pane in Split mode. A note change ends the find session. The omnibar query is independent.
+
 ### 13.4 Preview Mode
 Toggle Edit / Preview / Split with `Cmd/Ctrl+P`. Renders CommonMark + GFM. Images served via `/assets/:filename`. Wiki-links and `#tags` are clickable. External URLs open in new tab.
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useStore } from '../store/useStore.js';
+import { useDocumentFind } from '../hooks/useDocumentFind.js';
 import { useAutoSave } from '../hooks/useAutoSave.js';
 import type { SaveStatus } from '../hooks/useAutoSave.js';
 import type { CompletionProviders } from '../editor/autocomplete.js';
@@ -126,6 +127,13 @@ export default function EditorPane() {
   const editorFocusRequest = useStore((s) => s.editorFocusRequest);
   // Track live content for preview in split mode
   const [liveContent, setLiveContent] = useState<string>('');
+  const find = useDocumentFind({
+    noteId: selectedNote?.id ?? null,
+    mode: viewMode,
+    body: liveContent,
+    filename: selectedNote?.filename,
+    globalQuery: searchQuery,
+  });
 
   const { handleChange: autoSaveChange, saveNow, saveStatus } = useAutoSave(
     selectedId,
@@ -299,15 +307,54 @@ export default function EditorPane() {
         &#x25C0; List
       </button>
       <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+      <button
+        className="mobile-find-btn"
+        type="button"
+        aria-label="Find in note"
+        aria-expanded={find.open}
+        title="Find in note"
+        onClick={find.activate}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" />
+        </svg>
+      </button>
       {viewMode !== 'preview' && <SaveIndicator status={saveStatus} />}
       {viewMode !== 'preview' && (
         <UploadIndicator status={uploadStatus} message={uploadMessage} />
       )}
 
-      <div style={{ display: 'flex', flex: 1, minHeight: 0, paddingTop: 28 }}>
+      {find.open && (
+        <div className="document-find-bar" role="search" aria-label="Find in note">
+          <input
+            ref={find.inputRef}
+            type="search"
+            aria-label="Find in note"
+            placeholder="Find in note"
+            value={find.query}
+            onChange={(event) => find.setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                find.step(event.shiftKey ? -1 : 1);
+              }
+            }}
+          />
+          <span role="status" aria-live="polite" className="document-find-count">
+            {find.query ? find.position.count ? `${find.position.index + 1} of ${find.position.count}` : 'No matches' : ''}
+          </span>
+          <button type="button" aria-label="Previous match" title="Previous match (Shift+Enter)" disabled={!find.position.count} onClick={() => find.step(-1)}>↑</button>
+          <button type="button" aria-label="Next match" title="Next match (Enter)" disabled={!find.position.count} onClick={() => find.step(1)}>↓</button>
+          <button type="button" aria-label="Close find" title="Close find (Escape)" onClick={find.close}>×</button>
+        </div>
+      )}
+      <div style={{ display: 'flex', flex: 1, minHeight: 0, paddingTop: find.open ? 0 : 28 }}>
         {/* Editor pane */}
         {(viewMode === 'edit' || viewMode === 'split') && (
           <div
+            onPointerDown={() => find.focusPane('edit')}
+            onFocusCapture={() => find.focusPane('edit')}
             style={{
               flex: 1,
               display: 'flex',
@@ -316,6 +363,7 @@ export default function EditorPane() {
             }}
           >
             <CodeMirrorEditor
+              editorViewRef={find.editorRef}
               key={selectedNote.id}
               doc={selectedNote.id === loadedNoteIdRef.current ? liveContent : selectedNote.body}
               onUpdate={handleChange}
@@ -334,8 +382,13 @@ export default function EditorPane() {
 
         {/* Preview pane */}
         {(viewMode === 'preview' || viewMode === 'split') && (
-          <div style={{ flex: 1, display: 'flex', minWidth: 0, overflow: 'auto' }}>
+          <div
+            onPointerDown={() => find.focusPane('preview')}
+            onFocusCapture={() => find.focusPane('preview')}
+            style={{ flex: 1, display: 'flex', minWidth: 0, overflow: 'auto' }}
+          >
             <Preview
+              previewRef={find.previewRef}
               body={previewBody}
               filename={selectedNote?.filename}
               onNavigate={handleNavigate}

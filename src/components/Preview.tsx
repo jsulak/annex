@@ -6,6 +6,7 @@ import { parseSearchTerms } from '../utils/searchTerms.js';
 
 interface Props {
   body: string;
+  previewRef?: React.RefObject<HTMLDivElement | null>;
   filename?: string;
   onNavigate: (target: string) => void;
   onSearchTag: (tag: string) => void;
@@ -182,8 +183,9 @@ function renderMarkdown(body: string, filename?: string): string {
   return html;
 }
 
-export default function Preview({ body, filename, onNavigate, onSearchTag, searchQuery }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
+export default function Preview({ body, filename, onNavigate, onSearchTag, searchQuery, previewRef }: Props) {
+  const localRef = useRef<HTMLDivElement>(null);
+  const containerRef = previewRef ?? localRef;
 
   const handleClick = useCallback(
     (e: MouseEvent) => {
@@ -215,7 +217,7 @@ export default function Preview({ body, filename, onNavigate, onSearchTag, searc
     if (!el) return;
     el.addEventListener('click', handleClick);
     return () => el.removeEventListener('click', handleClick);
-  }, [handleClick]);
+  }, [handleClick, containerRef]);
 
   const html = useMemo(() => renderMarkdown(body, filename), [body, filename]);
   const searchTerms = useMemo(() => parseSearchTerms(searchQuery ?? ''), [searchQuery]);
@@ -226,12 +228,13 @@ export default function Preview({ body, filename, onNavigate, onSearchTag, searc
     if (!el) return;
     el.innerHTML = html;
     applyHighlights(el, searchTerms);
-  }, [html, searchTerms]);
+  }, [html, searchTerms, containerRef]);
 
   return (
     <div
       ref={containerRef}
       className="preview-content"
+      tabIndex={-1}
       style={{
         flex: 1,
         overflow: 'auto',

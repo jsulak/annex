@@ -136,4 +136,13 @@ export const zettelTheme = EditorView.theme({
     backgroundColor: 'var(--highlight)',
     borderRadius: '2px',
   },
+  '.cm-find-match': {
+    backgroundColor: 'var(--highlight)',
+    borderRadius: '2px',
+    boxShadow: 'inset 0 -1px var(--text-accent)',
+  },
+  '.cm-find-match.cm-find-active': {
+    backgroundColor: 'var(--text-accent)',
+    color: 'var(--bg-editor)',
+  },
 });

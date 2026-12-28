@@ -14,6 +14,7 @@ import { editorIndentDecorations } from './listIndent.js';
 import { linkDecorations } from './linkDecorations.js';
 import { imageDecorations } from './imageDecorations.js';
 import { imageUpload, type UploadStatus } from './imageUpload.js';
+import { documentFindField } from './documentFind.js';
 import { searchHighlightField } from './searchHighlight.js';
 import { markdownMarkupDecorations } from './markdownMarkupDecorations.js';
 
@@ -130,6 +131,7 @@ export function createExtensions(
     imageUpload(callbacks.onUploadStatus),
     zettelAutocomplete(callbacks.completionProviders),
     searchHighlightField,
+    documentFindField,
     EditorView.updateListener.of((update) => {
       if (update.docChanged) {
         callbacks.onUpdate(update.state.doc.toString());
