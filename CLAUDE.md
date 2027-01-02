@@ -87,7 +87,7 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
-- [x] Escape clears search highlights in Edit, Preview and Split while keeping the note and results open. The next Escape deselects the note. Verified 39 focused browser checks, lint and build locally (sys-o0a).
+- [x] Escape clears search highlights in Edit, Preview and Split while keeping the note and results open. The next Escape deselects the note. Deployed `4635030` (sys-o0a). Verified lint, 39 focused Node 24 browser checks on rerun, HTTPS health, anonymous API rejection and byte-for-byte matches for the public entry page and its scripts and stylesheet against a clean build.
 
 - [x] Upgraded the Annex VPS to 2 GiB RAM on January 1–2, 2027, preserving its one vCPU, original 10 GiB disk and public IP. Verified application health and Syncthing convergence, aligned Terraform with `resize_disk = false`, and confirmed the targeted plan required no further resize or disk change.
 
