@@ -26,6 +26,12 @@ This is the software that I want to use; it is probably not the software that yo
 - **Backlinks and tags panel** — see what links to the current note and browse all tags
 - **Keyboard-driven** — quick open, back/forward navigation, search focus, and more
 
+## Linking to a line
+
+Append `#L42` to a note URL to open the editor at the start of line 42, for example `https://annex.example.org/note/202401151432#L42`. The link works after sign-in. Lines start at 1 and include blank lines in the Markdown source. Edits can move the passage because the link opens the current version.
+
+To build a link from a tool such as Annex MCP, use `/note/${encodeURIComponent(noteId)}#L${start_line}`. Use the Annex note ID (the leading timestamp, or the filename without `.md` for untimestamped notes). For example, `Reading Notes.md` becomes `/note/Reading%20Notes#L42`.
+
 ## Stack
 
 | Layer | Technology |

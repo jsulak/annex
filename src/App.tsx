@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { noteLocation } from './utils/noteLocation.js';
 import LoginPage from './components/LoginPage.js';
 import AppLayout from './components/AppLayout.js';
 
@@ -21,14 +22,11 @@ export default function App() {
   }
 
   if (!authed) {
-    // Push /login into the URL bar without a reload
-    if (window.location.pathname !== '/login') {
+    // Keep incoming note links intact while the user signs in.
+    if (!noteLocation() && window.location.pathname !== '/login') {
       window.history.replaceState(null, '', '/login');
     }
-    return <LoginPage onLogin={() => {
-      window.history.replaceState(null, '', '/');
-      setAuthed(true);
-    }} />;
+    return <LoginPage onLogin={() => setAuthed(true)} />;
   }
 
   // Clear /login from URL if we're authenticated

@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useEffectEvent, useCallback, useMemo, useRef } from 'react';
+import { noteLocation } from '../utils/noteLocation.js';
 import { useStore } from '../store/useStore.js';
 import { useDocumentFind } from '../hooks/useDocumentFind.js';
 import { useAutoSave } from '../hooks/useAutoSave.js';
@@ -239,6 +240,27 @@ export default function EditorPane() {
     if (lineTarget) setLineTarget(null);
   }, [lineTarget]);
 
+  const sourceBody = selectedNote && selectedNote.id !== loadedNoteIdRef.current
+    ? selectedNote.body : liveContent;
+
+  // Read live text on navigation only. Edits and background saves must not reset the cursor.
+  const jumpToFragment = useEffectEvent(() => {
+    const target = noteLocation();
+    if (!target?.line || target.id !== selectedNote?.id) return;
+    const lines = find.editorRef.current?.state.doc.lines ?? sourceBody.split(/\r\n?|\n/).length;
+    if (target.line > lines) return;
+    setLineTarget({ id: target.id, line: target.line });
+    if (viewMode === 'preview') setViewMode('edit');
+  });
+
+  const loadedId = selectedNote?.id;
+  useEffect(() => {
+    if (!loadedId) return;
+    jumpToFragment();
+    window.addEventListener('hashchange', jumpToFragment);
+    return () => window.removeEventListener('hashchange', jumpToFragment);
+  }, [loadedId]);
+
   // Cmd+M / Ctrl+M — cycle view mode
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -277,8 +299,6 @@ export default function EditorPane() {
   if (!selectedNote) {
     return <div style={{ flex: 1 }} />;
   }
-
-  const previewBody = liveContent;
 
   return (
     <div
@@ -391,7 +411,7 @@ export default function EditorPane() {
               editorViewRef={find.editorRef}
               targetLine={lineTarget?.id === selectedNote.id ? lineTarget.line : undefined}
               key={selectedNote.id}
-              doc={selectedNote.id === loadedNoteIdRef.current ? liveContent : selectedNote.body}
+              doc={sourceBody}
               onUpdate={handleChange}
               saveNow={saveNow}
               onNavigate={handleNavigate}
@@ -415,7 +435,7 @@ export default function EditorPane() {
           >
             <Preview
               previewRef={find.previewRef}
-              body={previewBody}
+              body={sourceBody}
               filename={selectedNote?.filename}
               onNavigate={handleNavigate}
               onSearchTag={handleSearchTag}

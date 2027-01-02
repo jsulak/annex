@@ -388,6 +388,8 @@ Context menu or `F2`. Inline edit. Server renames via `/notes/:id/rename`. Links
 ### 13.9 Navigation
 Back/forward: `Cmd/Ctrl+[` / `Cmd/Ctrl+]`. Quick Open: `Cmd/Ctrl+O`. Follow link: `Cmd/Ctrl+Click` in editor, single click in preview. Backlinks panel: `Cmd/Ctrl+Shift+B`.
 
+External links use `/note/<percent-encoded-id>#L<number>` with a positive, 1-based Markdown source line. After sign-in or browser navigation, focus and scroll to the start of the line using Go to Line behavior. Changing the fragment within the current note preserves unsaved edits. Ignore malformed or out-of-range line numbers. A link addresses the current note and does not pin a revision.
+
 ### 13.10 Settings Panel
 `Cmd/Ctrl+,`. Options: auto-save delay, show snippets, editor width, font size, note template, file extensions to index, dark mode override, change password.
 

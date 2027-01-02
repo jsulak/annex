@@ -71,7 +71,6 @@ interface AppState {
   backlinksVisible: boolean;
   settingsVisible: boolean;
   keyboardHelpVisible: boolean;
-  _navigatingHistory: boolean;
   conflict: ConflictInfo | null;
   hasPendingEdits: boolean;
   pendingBody: string | null;
@@ -80,7 +79,7 @@ interface AppState {
   fetchSettings: () => Promise<void>;
   setAppSettings: (settings: AppSettings) => void;
   fetchNotes: () => Promise<void>;
-  selectNote: (id: string) => Promise<void>;
+  selectNote: (id: string, source?: 'app' | 'initial' | 'browser' | 'history') => Promise<void>;
   deselectNote: () => void;
   updateEtag: (etag: string) => void;
   updateNoteInList: (
@@ -155,7 +154,6 @@ export const useStore = create<AppState>((set, get) => ({
   fileListHidden: false,
   tabs: [_initialTab],
   activeTabId: _initialTab.id,
-  _navigatingHistory: false,
   conflict: null,
   hasPendingEdits: false,
   pendingBody: null,
@@ -193,36 +191,28 @@ export const useStore = create<AppState>((set, get) => ({
     }
   },
 
-  selectNote: async (id: string) => {
+  selectNote: async (id, source = 'app') => {
     set({ selectedId: id, selectedNote: null });
     try {
       const res = await apiFetch(`/api/v1/notes/${encodeURIComponent(id)}`);
       if (res.ok) {
         const note: NoteDetail = await res.json();
-        const { _navigatingHistory, history, historyIndex } = get();
-        if (_navigatingHistory) {
-          // Browser history was already updated by popstate handler — just replace state
-          window.history.replaceState({ noteId: id }, '', `/note/${id}`);
-          set({ selectedNote: note, _navigatingHistory: false });
+        if (get().selectedId !== id) return;
+        const { history, historyIndex } = get();
+        // Initial and browser-driven navigation already have the right URL, including #L.
+        const url = `/note/${encodeURIComponent(id)}`;
+        if (source === 'app') window.history.pushState({ noteId: id }, '', url);
+        if (source === 'history') window.history.replaceState({ noteId: id }, '', url);
+
+        if ((source === 'app' || source === 'initial') && history[historyIndex] !== id) {
+          const newHistory = [...history.slice(0, historyIndex + 1), id];
+          set({ selectedNote: note, history: newHistory, historyIndex: newHistory.length - 1 });
         } else {
-          // Skip push if already at this ID
-          if (history[historyIndex] === id) {
-            set({ selectedNote: note });
-          } else {
-            // Truncate any forward entries and push
-            const newHistory = [...history.slice(0, historyIndex + 1), id];
-            set({
-              selectedNote: note,
-              history: newHistory,
-              historyIndex: newHistory.length - 1,
-            });
-          }
-          // Push to browser history
-          window.history.pushState({ noteId: id }, '', `/note/${id}`);
+          set({ selectedNote: note });
         }
       }
     } catch {
-      set({ selectedId: null });
+      if (get().selectedId === id) set({ selectedId: null });
     }
   },
 
@@ -455,8 +445,8 @@ export const useStore = create<AppState>((set, get) => ({
     const { history, historyIndex } = get();
     if (historyIndex > 0) {
       const newIndex = historyIndex - 1;
-      set({ historyIndex: newIndex, _navigatingHistory: true });
-      void get().selectNote(history[newIndex]);
+      set({ historyIndex: newIndex });
+      void get().selectNote(history[newIndex], 'history');
     }
   },
 
@@ -464,8 +454,8 @@ export const useStore = create<AppState>((set, get) => ({
     const { history, historyIndex } = get();
     if (historyIndex < history.length - 1) {
       const newIndex = historyIndex + 1;
-      set({ historyIndex: newIndex, _navigatingHistory: true });
-      void get().selectNote(history[newIndex]);
+      set({ historyIndex: newIndex });
+      void get().selectNote(history[newIndex], 'history');
     }
   },
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { noteLocation } from '../utils/noteLocation.js';
 import { useStore } from '../store/useStore.js';
 import { useSSE } from '../hooks/useSSE.js';
 import { useNoteNavigation } from '../hooks/useNoteNavigation.js';
@@ -56,31 +57,23 @@ export default function AppLayout() {
   }, []);
 
   useEffect(() => {
-    void fetchNotes().then(() => {
-      // On initial load, check URL for /note/:id
-      const match = window.location.pathname.match(/^\/note\/(.+)$/);
-      if (match) {
-        void selectNote(decodeURIComponent(match[1]));
-      }
-    });
+    void fetchNotes();
     void fetchSettings();
-  }, [fetchNotes, fetchSettings, selectNote]);
+    const initial = noteLocation();
+    if (initial && initial.id !== useStore.getState().selectedId) void selectNote(initial.id, 'initial');
 
-  // Handle browser back/forward
-  useEffect(() => {
-    const handlePopState = (e: PopStateEvent) => {
-      const noteId = e.state?.noteId;
-      if (noteId) {
-        // Set _navigatingHistory so selectNote doesn't push to browser history
-        useStore.setState({ _navigatingHistory: true });
-        void useStore.getState().selectNote(noteId);
-      } else {
+    const handlePopState = () => {
+      const target = noteLocation();
+      if (!target) {
         useStore.setState({ selectedId: null, selectedNote: null });
+      } else if (target.id !== useStore.getState().selectedId) {
+        // A fragment change within the current note must keep the live editor.
+        void selectNote(target.id, 'browser');
       }
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [fetchNotes, fetchSettings, selectNote]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, String(panelWidth));
