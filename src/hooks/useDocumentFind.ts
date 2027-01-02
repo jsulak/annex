@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { EditorView } from '@codemirror/view';
 import { findMatches, setFindMatches, type FindMatch } from '../editor/documentFind.js';
 import { clearPreviewFind, findPreviewMatches } from '../utils/previewFind.js';
+import { searchHighlightField } from '../editor/searchHighlight.js';
 import { useStore } from '../store/useStore.js';
 
 type Pane = 'edit' | 'preview';
@@ -27,6 +28,8 @@ export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: O
   const inputRef = useRef<HTMLInputElement | null>(null);
   const lastPane = useRef<Pane>('edit');
   const [session, setSession] = useState<{ noteId: string; pane: Pane } | null>(null);
+  const [highlightsDismissed, setHighlightsDismissed] = useState(false);
+  const highlightQuery = highlightsDismissed ? '' : globalQuery;
   const [query, setQuery] = useState('');
   const [position, setPosition] = useState({ index: -1, count: 0 });
   const editorMatches = useRef<FindMatch[]>([]);
@@ -89,6 +92,10 @@ export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: O
     showMatch(currentIndex.current + direction, true);
   }, [showMatch]);
 
+  useEffect(() => {
+    setHighlightsDismissed(false);
+  }, [noteId, globalQuery]);
+
   // A find session belongs to the open note, and ends when navigating away.
   useEffect(() => {
     setSession(null);
@@ -130,7 +137,7 @@ export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: O
       }
       clearPreviewFind(markedPreview);
     };
-  }, [open, pane, query, body, filename, globalQuery, mode, showMatch]);
+  }, [open, pane, query, body, filename, highlightQuery, mode, showMatch]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -146,12 +153,21 @@ export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: O
         event.stopPropagation();
         if (key === 'escape') close();
         else step(event.shiftKey ? -1 : 1);
+      } else if (
+        key === 'escape' && highlightQuery &&
+        !(event.target instanceof HTMLInputElement) &&
+        (editorRef.current?.state.field(searchHighlightField).size ||
+          previewRef.current?.querySelector('mark.search-highlight'))
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        setHighlightsDismissed(true);
       }
     };
     // Capture Escape before the omnibar can deselect the note.
     document.addEventListener('keydown', handleKey, true);
     return () => document.removeEventListener('keydown', handleKey, true);
-  }, [activate, close, noteId, open, step]);
+  }, [activate, close, highlightQuery, noteId, open, step]);
 
-  return { editorRef, previewRef, inputRef, focusPane, open, query, setQuery, position, activate, close, step };
+  return { highlightQuery, editorRef, previewRef, inputRef, focusPane, open, query, setQuery, position, activate, close, step };
 }

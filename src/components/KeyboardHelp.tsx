@@ -10,7 +10,7 @@ const shortcuts: Array<{ keys: string; desc: string }> = [
   { keys: `${mod}+G / ${mod}+Shift+G`, desc: 'Next / previous match' },
   { keys: 'Enter / Shift+Enter', desc: 'Next / previous match in find bar' },
   { keys: '/', desc: 'Focus search (when not editing)' },
-  { keys: 'Escape', desc: 'Deselect note / clear search' },
+  { keys: 'Escape', desc: 'Clear highlights / deselect note / clear search' },
   { keys: '+', desc: 'New note' },
   { keys: `${mod}+S`, desc: 'Save now' },
   { keys: `${mod}+Backspace`, desc: 'Delete note' },

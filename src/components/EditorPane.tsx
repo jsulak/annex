@@ -374,7 +374,7 @@ export default function EditorPane() {
               onUploadStatus={handleUploadStatus}
               insertRef={insertRef}
               focusRequest={editorFocusRequest}
-              searchQuery={searchQuery}
+              searchQuery={find.highlightQuery}
               hideMarkdownMarkup={hideMarkdownMarkup}
             />
           </div>
@@ -393,7 +393,7 @@ export default function EditorPane() {
               filename={selectedNote?.filename}
               onNavigate={handleNavigate}
               onSearchTag={handleSearchTag}
-              searchQuery={searchQuery}
+              searchQuery={find.highlightQuery}
             />
           </div>
         )}

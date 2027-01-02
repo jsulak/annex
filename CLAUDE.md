@@ -87,6 +87,8 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
+- [x] Escape clears search highlights in Edit, Preview and Split while keeping the note and results open. The next Escape deselects the note. Verified 39 focused browser checks, lint and build locally (sys-o0a).
+
 - [x] Upgraded the Annex VPS to 2 GiB RAM on January 1–2, 2027, preserving its one vCPU, original 10 GiB disk and public IP. Verified application health and Syncthing convergence, aligned Terraform with `resize_disk = false`, and confirmed the targeted plan required no further resize or disk change.
 
 - [x] Enabled the separate, private [ChatGPT research companion](docs/chatgpt-annex-integration-plan.md) on the upgraded VPS. Verified 51 synthetic tests and 368 successful Annex health checks during the target-host rehearsal. The live MCP service reads the saved Markdown through a read-only mount with service-scoped group access. Verified all 650 eligible notes are readable and the existing excluded paths are inaccessible. Authenticated connector search, reading and bounded offline Python succeeded against the live corpus. Annex application code and its public endpoint were unaffected.

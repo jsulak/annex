@@ -79,6 +79,34 @@ test.describe('Search — filtering and results', () => {
 });
 
 test.describe('Search — clearing and navigation', () => {
+  for (const mode of ['Edit', 'Preview', 'Split']) {
+    test(`Escape dismisses highlights before leaving the note in ${mode}`, async ({ page }) => {
+      await page.goto('/');
+      const search = page.locator('#search-input');
+      const result = page.locator('#note-list').getByText('202401151433 Second Note');
+      const other = page.locator('#note-list').getByText('202401151432 Sample Note');
+      await expect(other).toBeVisible();
+      await search.fill('xylophoneUnicorn42');
+      await expect(other).toHaveCount(0);
+      await result.click();
+      if (mode !== 'Edit') await page.getByRole('button', { name: mode, exact: true }).click();
+      const marks = page.locator('.cm-search-highlight, .preview-content mark.search-highlight');
+      await expect(marks).toHaveCount(mode === 'Split' ? 2 : 1);
+      const pane = page.locator(mode === 'Preview' ? '.preview-content' : '.cm-content');
+      await pane.press('Escape');
+      await expect(pane).toBeFocused();
+      await expect(marks).toHaveCount(0);
+      await expect(search).toHaveValue('xylophoneUnicorn42');
+      await expect(other).toHaveCount(0);
+
+      await page.keyboard.press('Escape');
+      await expect(search).toBeFocused();
+      await expect(pane).toHaveCount(0);
+      await result.click();
+      await expect(marks.first()).toBeVisible();
+    });
+  }
+
   test('clearing search with Escape restores full list', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#search-input')).toBeVisible({ timeout: 10_000 });
