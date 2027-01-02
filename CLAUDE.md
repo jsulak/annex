@@ -87,7 +87,7 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
-- [x] Added Go to Line on Cmd/Ctrl+G when Find in Note is closed (sys-it2). Verified Edit, Preview and Split with 42 focused Playwright checks, lint and build locally under Node 24.
+- [x] Added Go to Line on Cmd/Ctrl+G when Find in Note is closed (sys-it2). Verified Edit, Preview and Split with 42 focused Playwright checks, lint and build under Node 24. Deployed `eb7363d` and verified HTTPS health, anonymous API rejection and byte-for-byte matches for the public entry page, scripts and stylesheet against a clean build.
 
 - [x] Escape clears search highlights in Edit, Preview and Split while keeping the note and results open. The next Escape deselects the note. Deployed `4635030` (sys-o0a). Verified lint, 39 focused Node 24 browser checks on rerun, HTTPS health, anonymous API rejection and byte-for-byte matches for the public entry page and its scripts and stylesheet against a clean build.
 
