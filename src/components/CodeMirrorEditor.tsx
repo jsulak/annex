@@ -24,6 +24,7 @@ interface Props {
   onUploadStatus?: (status: UploadStatus, message?: string) => void;
   insertRef?: React.MutableRefObject<((text: string) => void) | null>;
   focusRequest?: number;
+  targetLine?: number;
   searchQuery?: string;
   hideMarkdownMarkup?: boolean;
 }
@@ -39,6 +40,7 @@ export default function CodeMirrorEditor({
   onUploadStatus,
   insertRef,
   focusRequest,
+  targetLine,
   searchQuery,
   hideMarkdownMarkup = false,
 }: Props) {
@@ -181,6 +183,15 @@ export default function CodeMirrorEditor({
       viewRef.current?.focus();
     }
   }, [focusRequest]);
+
+  // Run after the editor mounts, including when jumping from Preview.
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !targetLine || targetLine > view.state.doc.lines) return;
+    const anchor = view.state.doc.line(targetLine).from;
+    view.dispatch({ selection: { anchor }, effects: EditorView.scrollIntoView(anchor, { y: 'center' }) });
+    view.focus();
+  }, [targetLine]);
 
   // The parent remounts us on note switches. Apply same-note updates as changes
   // so CodeMirror can map the selection and undo history through the edit.

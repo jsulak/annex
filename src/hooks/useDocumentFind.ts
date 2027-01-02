@@ -25,6 +25,7 @@ function modalOpen() {
 export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: Options) {
   const editorRef = useRef<EditorView | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
+  const lineDialogRef = useRef<HTMLDialogElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const lastPane = useRef<Pane>('edit');
   const [session, setSession] = useState<{ noteId: string; pane: Pane } | null>(null);
@@ -142,6 +143,8 @@ export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: O
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (!noteId || modalOpen() || event.isComposing) return;
+      const dialog = lineDialogRef.current;
+      if (dialog?.open) return;
       const mod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
       if (mod && !event.altKey && !event.shiftKey && key === 'f') {
@@ -153,6 +156,15 @@ export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: O
         event.stopPropagation();
         if (key === 'escape') close();
         else step(event.shiftKey ? -1 : 1);
+      } else if (dialog && mod && !event.altKey && !event.shiftKey && key === 'g') {
+        event.preventDefault();
+        event.stopPropagation();
+        const state = editorRef.current?.state;
+        const input = dialog.querySelector('input')!;
+        input.max = String(state?.doc.lines ?? body.split(/\r\n?|\n/).length);
+        input.value = state ? String(state.doc.lineAt(state.selection.main.head).number) : '1';
+        dialog.showModal();
+        input.select();
       } else if (
         key === 'escape' && highlightQuery &&
         !(event.target instanceof HTMLInputElement) &&
@@ -167,7 +179,7 @@ export function useDocumentFind({ noteId, mode, body, filename, globalQuery }: O
     // Capture Escape before the omnibar can deselect the note.
     document.addEventListener('keydown', handleKey, true);
     return () => document.removeEventListener('keydown', handleKey, true);
-  }, [activate, close, highlightQuery, noteId, open, step]);
+  }, [activate, body, close, highlightQuery, noteId, open, step]);
 
-  return { highlightQuery, editorRef, previewRef, inputRef, focusPane, open, query, setQuery, position, activate, close, step };
+  return { lineDialogRef, highlightQuery, editorRef, previewRef, inputRef, focusPane, open, query, setQuery, position, activate, close, step };
 }

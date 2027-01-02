@@ -234,6 +234,11 @@ export default function EditorPane() {
     [],
   );
 
+  const [lineTarget, setLineTarget] = useState<{ id: string; line: number } | null>(null);
+  useEffect(() => {
+    if (lineTarget) setLineTarget(null);
+  }, [lineTarget]);
+
   // Cmd+M / Ctrl+M — cycle view mode
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -325,6 +330,26 @@ export default function EditorPane() {
         <UploadIndicator status={uploadStatus} message={uploadMessage} />
       )}
 
+      <dialog
+        key={selectedNote.id}
+        ref={find.lineDialogRef}
+        className="line-dialog"
+        aria-labelledby="line-title"
+        onKeyDown={(event) => event.stopPropagation()}
+      >
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          find.lineDialogRef.current?.close();
+          const input = event.currentTarget.elements.namedItem('line') as HTMLInputElement;
+          setLineTarget({ id: selectedNote.id, line: input.valueAsNumber });
+          if (viewMode === 'preview') setViewMode('edit');
+        }}>
+          <label id="line-title" htmlFor="line-number">Go to line</label>
+          <input id="line-number" type="number" name="line" min="1" required />
+          <button type="button" onClick={() => find.lineDialogRef.current?.close()}>Cancel</button>
+          <button type="submit">Go</button>
+        </form>
+      </dialog>
       {find.open && (
         <div className="document-find-bar" role="search" aria-label="Find in note">
           <input
@@ -364,6 +389,7 @@ export default function EditorPane() {
           >
             <CodeMirrorEditor
               editorViewRef={find.editorRef}
+              targetLine={lineTarget?.id === selectedNote.id ? lineTarget.line : undefined}
               key={selectedNote.id}
               doc={selectedNote.id === loadedNoteIdRef.current ? liveContent : selectedNote.body}
               onUpdate={handleChange}

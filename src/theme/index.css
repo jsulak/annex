@@ -317,6 +317,20 @@ mark.search-highlight {
 }
 
 /* The note find bar occupies space only while a find session is active. */
+.line-dialog {
+  margin: auto;
+  padding: 18px;
+  background: var(--bg-editor);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: 13px var(--font-mono);
+}
+.line-dialog::backdrop { background: rgb(0 0 0 / 40%); }
+.line-dialog form { display: flex; flex-wrap: wrap; gap: 8px; }
+.line-dialog label { width: 100%; font-weight: bold; }
+.line-dialog button { padding: 4px 12px; }
+.line-dialog input { width: 10ch; }
 .document-find-bar {
   margin-top: 28px;
   display: flex;
@@ -329,7 +343,7 @@ mark.search-highlight {
   font-family: var(--font-mono);
   font-size: 12px;
 }
-.document-find-bar input {
+.line-dialog input, .document-find-bar input {
   flex: 1;
   min-width: 0;
   font: inherit;
@@ -347,7 +361,7 @@ mark.search-highlight {
   color: var(--text-secondary);
   white-space: nowrap;
 }
-.document-find-bar button, .mobile-find-btn {
+.line-dialog button, .document-find-bar button, .mobile-find-btn {
   border: 1px solid var(--border);
   border-radius: 2px;
   background: var(--bg-app);

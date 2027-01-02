@@ -7,7 +7,8 @@ const mod = isMac ? 'Cmd' : 'Ctrl';
 const shortcuts: Array<{ keys: string; desc: string }> = [
   { keys: `${mod}+L`, desc: 'Focus search' },
   { keys: `${mod}+F`, desc: 'Find in note' },
-  { keys: `${mod}+G / ${mod}+Shift+G`, desc: 'Next / previous match' },
+  { keys: `${mod}+G`, desc: 'Go to line' },
+  { keys: `${mod}+G / ${mod}+Shift+G`, desc: 'Next / previous match while finding' },
   { keys: 'Enter / Shift+Enter', desc: 'Next / previous match in find bar' },
   { keys: '/', desc: 'Focus search (when not editing)' },
   { keys: 'Escape', desc: 'Clear highlights / deselect note / clear search' },
