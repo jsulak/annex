@@ -64,7 +64,7 @@ Supply new secrets through the existing private wrapper/environment approach, us
 ## 1 Check the VPS and recovery path
 
 - Confirm the actual operating system, CPU architecture, available RAM, disk space, service versions, `NOTES_DIR`, and current DNS records. Repository configuration is evidence of intended deployment, not a live inventory.
-- The Terraform configuration specifies a 512 MB droplet. Measure resource usage with Annex and Syncthing running, then during a private Codex pilot. If more capacity is needed, parameterize the size in Terraform and review the plan before applying. Resolve any proposed replacement or data loss before proceeding; do not resize only in the hosting dashboard and leave Terraform inconsistent. Do not assume 512 MB is enough for the added services.
+- The VPS and Terraform configuration now use a 2 GiB, one-vCPU droplet, retaining its original 10 GiB disk. Measure resource usage with Annex, Syncthing and the optional research companion running, then during a private Codex pilot. If more capacity is needed, align the size in Terraform and review the plan before applying. Resolve any proposed replacement or data loss before proceeding.
 - Verify a recent note backup and restore a test note from it. Syncthing distributes edits and deletions; it is not a backup.
 - Save the current Caddy configuration and confirm an independent administrative SSH session works before making changes. Provisioning restricts SSH to the `annex` user; the new workbench user does not need SSH login.
 - Establish how privileged changes will be performed. The project removed app-user passwordless sudo, so do not assume that the ordinary deploy account can install services.

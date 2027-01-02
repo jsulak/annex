@@ -87,7 +87,17 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
+- [x] Upgraded the Annex VPS to 2 GiB RAM on January 1–2, 2027, preserving its one vCPU, original 10 GiB disk and public IP. Verified application health and Syncthing convergence, aligned Terraform with `resize_disk = false`, and confirmed the targeted plan required no further resize or disk change.
+
+- [x] Enabled the separate, private [ChatGPT research companion](docs/chatgpt-annex-integration-plan.md) on the upgraded VPS. Verified 51 synthetic tests and 368 successful Annex health checks during the target-host rehearsal. The live MCP service reads the saved Markdown through a read-only mount with service-scoped group access. Verified all 650 eligible notes are readable and the existing excluded paths are inaccessible. Authenticated connector search, reading and bounded offline Python succeeded against the live corpus. Annex application code and its public endpoint were unaffected.
+
+- [x] Standardized VPS note permissions for the optional Annex research companion on January 1, 2027. The 650 Markdown notes use mode `0640`, the note directory uses mode `2750` and a default ACL, and the dedicated `annex-mcp-read` group was created without members. Syncthing keeps permission bits local to the VPS for the notes folder. Verified group read and denied writes, repeated deployed Annex saves, and Syncthing creation, replacement and deletion in both directions using synthetic files. Both peers converged and Annex remained healthy. Updated Ansible provisioning, verified its syntax and ran the tagged permission tasks in check mode with zero pending changes.
+
 - [x] Implemented and deployed Find in Note as `e5bb86c` on December 28, 2026. The hidden-by-default find bar supports incremental literal matching, match counts, wrapping keyboard navigation, unsaved edits, Edit/Preview/Split modes, and a mobile find button. Verified 297 API and unit tests and lint under Node 24, the clean production build and audit, and 271 of 272 browser checks on the full release run. The remaining multiline-image save test passed on two Node 24 retries alongside all five find tests (21 focused checks including setup). Verified all 144 deployed file hashes, the public entry page and bundles, HTTPS health, and anonymous API rejection.
+
+- [x] Converted a user note from Org formatting to Markdown on December 28, 2026. Verified all five headings and eight emphasis spans. No application changes.
+
+- [x] Updated the [ChatGPT integration overview](docs/chatgpt-annex-integration-plan.md) on December 27, 2026. Optional research tools are maintained separately from Annex. No application or deployment changes.
 
 - [x] Fixed and deployed Quick Open on December 26, 2026. It searches filenames, Title metadata, headings, and IDs. Results prefer the metadata title and show the filename when it differs. Verified with 11 focused Playwright checks, 297 API tests, lint, and build. Confirmed the live search code, HTTPS health, and anonymous access rejection.
 
@@ -128,8 +138,6 @@ Work through these in order. Do not move to the next task until the current one 
 - [x] Audited the application and deployment configuration (November 2026). Reproduced unauthenticated note reads and writes through local HTTPS Caddy, confirmed deployment would copy the private wrapper, and identified a legacy sudo grant that can persist on upgraded hosts. Recorded findings, checks, and remediation in `SECURITY_AUDIT.md`. Live VPS follow-up is recorded in the November 7 section of `SECURITY_AUDIT.md`. Security remediation remains pending.
 
 - [x] Planned browser access to Codex on the Annex VPS (October 2026): `docs/workbench-deployment-plan.md` uses the existing Terraform, Ansible provisioning, Makefile, and `deploy.sh` methodology for the workbench/auth subdomains, Caddy and Authelia MFA, ttyd and tmux persistence, shared note permissions, resource checks, acceptance gates, and rollback. Live VPS inspection, implementation, and deployment remain pending.
-
-- [x] Planned ChatGPT web access to the VPS note store (September 2026): `docs/chatgpt-annex-integration-plan.md` starts with a no-code ChatGPT Work browser pilot, then defines MCP tools, OAuth, revision checks, deployment, and acceptance gates if a dedicated integration is needed. Pilot and implementation remain pending.
 
 - [x] Moved the standalone PDF library documentation to `~/src/pdf-library/` (September 2026), with updated document links. The directory contains `SPEC.md`, `IMPLEMENTATION_PLAN.md`, and `EVALUATION.md`; Git repository initialization, implementation, and deployment have not started.
 

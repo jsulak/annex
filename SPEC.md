@@ -72,11 +72,11 @@ The server is a single Node.js process. It serves the compiled React frontend as
 ## 5. VPS & Infrastructure
 
 **DigitalOcean** is the primary host, provisioned via Terraform:
-- Droplet: `s-1vcpu-512mb-10gb` (~$4/month), Debian 12
+- Droplet: `s-1vcpu-2gb` (1 vCPU, 2 GiB RAM, ~$12/month), Debian 12. The existing VPS retains its 10 GiB disk (`resize_disk = false`).
 - DigitalOcean Cloud Firewall (Terraform-managed): SSH, HTTP, HTTPS, ICMP only
 - Region configurable (default: `nyc1`)
 
-Infrastructure is defined as code in `terraform/` and configured via `ansible/`. See Section 18 for the full workflow.
+Infrastructure is defined as code in `terraform/` and configured via `ansible/`. See Section 18 for the full workflow. The separately maintained [optional ChatGPT research companion](docs/chatgpt-annex-integration-plan.md) also runs on the current VPS.
 
 ---
 

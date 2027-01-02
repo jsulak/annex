@@ -20,11 +20,12 @@ data "digitalocean_ssh_key" "default" {
 }
 
 resource "digitalocean_droplet" "annex" {
-  name     = "annex"
-  image    = var.droplet_image
-  size     = "s-1vcpu-512mb-10gb"
-  region   = var.region
-  ssh_keys = [data.digitalocean_ssh_key.default.id]
+  name        = "annex"
+  image       = var.droplet_image
+  size        = "s-1vcpu-2gb"
+  resize_disk = false
+  region      = var.region
+  ssh_keys    = [data.digitalocean_ssh_key.default.id]
 
   tags = ["annex"]
 }
