@@ -87,7 +87,7 @@ Work through these in order. Do not move to the next task until the current one 
 
 ## Current Status
 
-- [x] Added external Markdown line links (`/note/<id>#L42`) with sign-in, browser navigation and same-note jumps that preserve unsaved edits (sys-ej8). Verified 39 focused Playwright checks, lint and build locally under Node 24.
+- [x] Added external Markdown line links (`/note/<id>#L42`) with sign-in, browser navigation and same-note jumps that preserve unsaved edits (sys-ej8). Verified 39 focused Playwright checks, lint and build locally under Node 24. Deployed `cfd8e14` before Annex MCP `c8fd8c9`. Verified public assets against the clean build, six production-build browser checks with synthetic notes, and live match and range citations.
 
 - [x] Added Go to Line on Cmd/Ctrl+G when Find in Note is closed (sys-it2). Verified Edit, Preview and Split with 42 focused Playwright checks, lint and build under Node 24. Deployed `eb7363d` and verified HTTPS health, anonymous API rejection and byte-for-byte matches for the public entry page, scripts and stylesheet against a clean build.
 
