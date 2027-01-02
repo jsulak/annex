@@ -256,13 +256,47 @@
         group: "{{ app_user }}"
         mode: "0755"
 
+    - name: Install ACL utilities for the notes directory
+      ansible.builtin.apt:
+        name: acl
+        state: present
+        install_recommends: false
+      when: notes_read_group | length > 0
+      tags: [note_permissions]
+
+    - name: Create the dedicated notes read group
+      ansible.builtin.group:
+        name: "{{ notes_read_group }}"
+        system: true
+        state: present
+      when: notes_read_group | length > 0
+      tags: [note_permissions]
+
     - name: Create notes directory
       ansible.builtin.file:
         path: "{{ notes_dir }}"
         state: directory
         owner: "{{ app_user }}"
-        group: "{{ app_user }}"
-        mode: "0750"
+        group: "{{ notes_read_group or app_user }}"
+        mode: "{{ '2750' if notes_read_group else '0750' }}"
+        follow: false
+      register: notes_directory
+      tags: [note_permissions]
+
+    - name: Inherit owner write and group read permissions on new notes
+      ansible.posix.acl:
+        path: "{{ notes_dir }}"
+        etype: "{{ item.type }}"
+        permissions: "{{ item.permissions }}"
+        default: true
+        follow: false
+        state: present
+      loop:
+        - { type: user, permissions: rwx }
+        - { type: group, permissions: r-x }
+        - { type: other, permissions: '---' }
+      when: notes_read_group | length > 0
+      tags: [note_permissions]
 
     - name: Provision private note history
       ansible.builtin.import_tasks: history.yml
@@ -380,6 +414,11 @@
       register: syncthing_status
       changed_when: false
       failed_when: syncthing_status.stdout != 'active'
+
+    - name: Keep the note permissions local to this VPS
+      ansible.builtin.import_tasks: note-permissions.yml
+      when: notes_read_group | length > 0
+      tags: [note_permissions]
 
     - name: Remove broad Syncthing ingress allowances
       community.general.ufw:

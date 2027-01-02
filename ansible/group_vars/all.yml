@@ -3,6 +3,9 @@ admin_user: annex-admin
 admin_ssh_public_key_file: "~/.ssh/{{ lookup('env', 'TF_VAR_ssh_key_name') }}.pub"
 app_dir: /opt/annex
 notes_dir: /home/annex/notes
+# Keep the notes folder's permissions local to the VPS for the read-only companion.
+# Leave empty before provisioning an installation that uses app-only permissions.
+notes_read_group: annex-mcp-read
 history_dir: "/home/{{ app_user }}/.annex/history.git"
 app_port: 3000
 node_version: "24"

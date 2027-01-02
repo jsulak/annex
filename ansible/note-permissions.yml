@@ -1,0 +1,131 @@
+# The owning group and default ACL are installed before Syncthing is started.
+# Stop synchronizing permission bits before normalizing the existing notes.
+- name: Check whether Syncthing has been configured
+  ansible.builtin.stat:
+    path: "/home/{{ app_user }}/.local/state/syncthing/config.xml"
+  register: syncthing_notes_config
+
+- name: Find the configured Syncthing notes folder and API key
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -B
+      - -c
+      - |
+        import json, sys, xml.etree.ElementTree as ET
+        from pathlib import Path
+        config = ET.parse(sys.argv[1]).getroot()
+        home, notes = Path(sys.argv[2]), Path(sys.argv[3]).resolve()
+        matches = []
+        for folder in config.findall('folder'):
+            path = folder.get('path', '')
+            if path and (home / path[2:] if path.startswith('~/') else Path(path)).resolve() == notes:
+                matches.append(folder)
+        if len(matches) > 1:
+            sys.exit('Multiple Syncthing folders match the notes directory')
+        result = {'id': None}
+        if matches:
+            result = {'id': matches[0].get('id'), 'path': matches[0].get('path'),
+                      'key': config.findtext('gui/apikey', '')}
+        print(json.dumps(result))
+      - "/home/{{ app_user }}/.local/state/syncthing/config.xml"
+      - "/home/{{ app_user }}"
+      - "{{ notes_dir }}"
+  register: syncthing_notes_selection
+  changed_when: false
+  no_log: true
+  check_mode: false
+  when: syncthing_notes_config.stat.exists
+
+- name: Check and configure only the notes folder's permission settings
+  vars:
+    notes_folder: "{{ syncthing_notes_selection.stdout | from_json }}"
+    folder_endpoint: "http://127.0.0.1:8384/rest/config/folders/{{ notes_folder.id | urlencode }}"
+  when:
+    - syncthing_notes_config.stat.exists
+    - notes_folder.id is not none
+  block:
+    - name: Read the current notes folder configuration
+      ansible.builtin.uri:
+        url: "{{ folder_endpoint }}"
+        headers:
+          X-API-Key: "{{ notes_folder.key }}"
+        follow_redirects: none
+        use_proxy: false
+      register: syncthing_notes_before
+      check_mode: false
+      changed_when: ansible_check_mode and not syncthing_notes_before.json.ignorePerms
+      no_log: true
+
+    - name: Verify ownership and ACL synchronization are disabled
+      ansible.builtin.assert:
+        that:
+          - syncthing_notes_before.json.path == notes_folder.path
+          - not (syncthing_notes_before.json.syncOwnership | default(false))
+          - not (syncthing_notes_before.json.sendOwnership | default(false))
+          - not (syncthing_notes_before.json.syncXattrs | default(false))
+          - not (syncthing_notes_before.json.sendXattrs | default(false))
+        fail_msg: Review the notes folder path, ownership and extended attribute synchronization before enforcing local permissions.
+      no_log: true
+
+    - name: Ignore remote permission bits on the VPS notes folder
+      ansible.builtin.uri:
+        url: "{{ folder_endpoint }}"
+        method: PATCH
+        headers:
+          X-API-Key: "{{ notes_folder.key }}"
+        body_format: json
+        body:
+          ignorePerms: true
+        status_code: [200, 204]
+        follow_redirects: none
+        use_proxy: false
+      changed_when: true
+      no_log: true
+      when:
+        - not ansible_check_mode
+        - not syncthing_notes_before.json.ignorePerms
+
+    - name: Verify the local notes permission setting is active
+      ansible.builtin.uri:
+        url: "{{ folder_endpoint }}"
+        headers:
+          X-API-Key: "{{ notes_folder.key }}"
+        follow_redirects: none
+        use_proxy: false
+      register: syncthing_notes_after
+      failed_when: not syncthing_notes_after.json.ignorePerms
+      no_log: true
+      check_mode: false
+      when: not ansible_check_mode or syncthing_notes_before.json.ignorePerms
+
+    - name: Confirm Syncthing requires no restart
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8384/rest/config/restart-required
+        headers:
+          X-API-Key: "{{ notes_folder.key }}"
+        follow_redirects: none
+        use_proxy: false
+      register: syncthing_restart_required
+      failed_when: syncthing_restart_required.json.requiresRestart
+      no_log: true
+      check_mode: false
+
+- name: Report when the notes folder is not paired yet
+  ansible.builtin.debug:
+    msg: Enable Ignore Permissions when accepting the notes folder on the VPS, or rerun provisioning with --tags note_permissions after pairing.
+  when:
+    - syncthing_notes_config.stat.exists
+    - (syncthing_notes_selection.stdout | from_json).id is none
+
+- name: Normalize existing eligible notes to group-readable and owner-writable
+  ansible.builtin.script:
+    cmd: >-
+      files/annex-note-permissions.py {{ notes_dir | quote }}
+      {{ app_user | quote }} {{ notes_read_group | quote }}
+      {{ '--check' if ansible_check_mode else '' }}
+    executable: /usr/bin/python3
+  register: note_permissions
+  changed_when: note_permissions.rc == 0 and (note_permissions.stdout | from_json).changed > 0
+  check_mode: false
+  when: not ansible_check_mode or not notes_directory.changed
